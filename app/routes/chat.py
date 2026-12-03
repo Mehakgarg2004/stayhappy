@@ -51,14 +51,21 @@ def send_message():
     for m in recent:
         messages.append({"role": m.role, "content": m.content})
 
-    client = Groq(api_key=current_app.config["GROQ_API_KEY"])
-    completion = client.chat.completions.create(
-        model="llama-3.1-8b-instant",
-        messages=messages,
-        temperature=0.7,
-        max_tokens=300,
-    )
-    reply_text = completion.choices[0].message.content
+    try:
+        client = Groq(api_key=current_app.config["GROQ_API_KEY"])
+        completion = client.chat.completions.create(
+            model=current_app.config.get("GROQ_MODEL", "llama-3.1-8b-instant"),
+            messages=messages,
+            temperature=0.7,
+            max_tokens=300,
+        )
+        reply_text = completion.choices[0].message.content
+    except Exception as e:  # noqa: BLE001 - missing key, network error, retired model...
+        current_app.logger.warning("Groq chat failed: %s", e)
+        reply_text = (
+            "I'm having trouble connecting right now, but I'm still here for you. "
+            "Could you try again in a moment?"
+        )
 
     assistant_msg = ChatMessage(user_id=user_id, role="assistant", content=reply_text)
     db.session.add(assistant_msg)
