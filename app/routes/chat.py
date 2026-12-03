@@ -53,13 +53,18 @@ def send_message():
 
     try:
         client = Groq(api_key=current_app.config["GROQ_API_KEY"])
+        model = current_app.config.get("GROQ_MODEL", "openai/gpt-oss-20b")
+        extra = {"reasoning_effort": "low"} if model.startswith("openai/gpt-oss") else {}
         completion = client.chat.completions.create(
-            model=current_app.config.get("GROQ_MODEL", "llama-3.1-8b-instant"),
+            model=model,
             messages=messages,
             temperature=0.7,
-            max_tokens=300,
+            max_tokens=600,
+            **extra,
         )
-        reply_text = completion.choices[0].message.content
+        reply_text = (completion.choices[0].message.content or "").strip()
+        if not reply_text:
+            raise ValueError("empty reply from model")
     except Exception as e:  # noqa: BLE001 - missing key, network error, retired model...
         current_app.logger.warning("Groq chat failed: %s", e)
         reply_text = (
