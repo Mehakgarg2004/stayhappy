@@ -2,52 +2,107 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>StayHappy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StayHappy · your little corner of calm</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 </head>
 <body>
+  <!-- floating background blobs -->
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
 
-  <header>
-    <h1>StayHappy</h1>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">☀️</span>
+      <span class="brand-name">Stay<span>Happy</span></span>
+    </div>
     <div id="auth-status"></div>
+    <button id="logout-btn" class="ghost" onclick="logout()" style="display:none;">Log out</button>
   </header>
 
   <!-- AUTH SECTION -->
-  <section id="auth-section">
-    <h2>Login / Register</h2>
-    <input type="email" id="email" placeholder="Email">
-    <input type="password" id="password" placeholder="Password">
-    <button onclick="register()">Register</button>
-    <button onclick="login()">Login</button>
-    <p id="auth-message"></p>
+  <section id="auth-section" class="auth-wrap">
+    <div class="auth-card card">
+      <div class="auth-art">🌻</div>
+      <h1>Your little corner of calm.</h1>
+      <p class="muted">Journal your thoughts, track your mood, breathe, and talk it out — all in one gentle place.</p>
+      <input type="email" id="email" placeholder="Email" autocomplete="email">
+      <input type="password" id="password" placeholder="Password" autocomplete="current-password">
+      <div class="row">
+        <button class="primary" onclick="login()">Log in</button>
+        <button class="secondary" onclick="register()">Create account</button>
+      </div>
+      <p id="auth-message" class="msg"></p>
+    </div>
   </section>
 
   <!-- MAIN APP (hidden until logged in) -->
   <main id="app-section" style="display:none;">
 
-    <section id="journal-section">
-      <h2>Journal</h2>
-      <textarea id="journal-text" placeholder="How are you feeling today?"></textarea>
-      <button onclick="submitJournal()">Save Entry</button>
-      <p id="journal-message"></p>
-      <div id="journal-list"></div>
+    <section class="hero card">
+      <div>
+        <p class="eyebrow" id="greeting">Hello</p>
+        <h1 id="hero-title">How's your heart today?</h1>
+        <p class="affirmation" id="affirmation"></p>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><span id="stat-entries">0</span><small>journal entries</small></div>
+        <div class="stat"><span id="stat-mood">–</span><small>latest mood</small></div>
+      </div>
     </section>
 
-    <section id="mood-section">
-      <h2>Mood Tracker</h2>
-      <label>Score (1-10): <input type="number" id="mood-score" min="1" max="10"></label>
-      <button onclick="logMood()">Log Mood</button>
-      <canvas id="moodChart" height="100"></canvas>
+    <div class="grid">
+      <section id="journal-section" class="card">
+        <div class="card-head"><span class="icon">📓</span><h2>Journal</h2></div>
+        <textarea id="journal-text" placeholder="What's on your mind? Write freely — no one's grading this. 💭"></textarea>
+        <div class="row space">
+          <small class="muted">Each entry gets a gentle check-in from our ML model.</small>
+          <button class="primary" onclick="submitJournal()">Save entry</button>
+        </div>
+        <p id="journal-message" class="msg"></p>
+        <div id="journal-list"></div>
+      </section>
+
+      <div class="stack">
+        <section id="mood-section" class="card">
+          <div class="card-head"><span class="icon">🌈</span><h2>Mood check-in</h2></div>
+          <div class="mood-picker">
+            <div class="mood-face" id="mood-face">😐</div>
+            <div class="mood-meta">
+              <strong id="mood-label">Okay</strong>
+              <span class="muted"><span id="mood-value">5</span> / 10</span>
+            </div>
+          </div>
+          <input type="range" id="mood-score" min="1" max="10" value="5" oninput="updateMoodFace()">
+          <button class="primary full" onclick="logMood()">Log my mood</button>
+          <div class="chart-wrap"><canvas id="moodChart" height="150"></canvas></div>
+        </section>
+
+        <section class="card breathe-card">
+          <div class="card-head"><span class="icon">🫧</span><h2>Take a breath</h2></div>
+          <div class="breathe-area">
+            <div class="breathe-circle" id="breathe-circle"><span id="breathe-text">Tap to start</span></div>
+          </div>
+          <p class="muted center">4 seconds in · 4 seconds out. Follow the bubble.</p>
+        </section>
+      </div>
+    </div>
+
+    <section id="chat-section" class="card">
+      <div class="card-head"><span class="icon">💬</span><h2>Talk it out</h2><span class="badge">AI companion · not a therapist</span></div>
+      <div id="chat-window">
+        <div class="chat-empty" id="chat-empty">Say hi 👋 — I'm here to listen, any time.</div>
+      </div>
+      <div class="chat-bar">
+        <input type="text" id="chat-input" placeholder="Type how you're feeling..." onkeydown="if(event.key==='Enter') sendChat()">
+        <button class="primary send" onclick="sendChat()" aria-label="Send">➤</button>
+      </div>
     </section>
 
-    <section id="chat-section">
-      <h2>Chat Support</h2>
-      <div id="chat-window"></div>
-      <input type="text" id="chat-input" placeholder="Type a message...">
-      <button onclick="sendChat()">Send</button>
-    </section>
-
+    <footer class="foot">Made with 💛 · If you're in crisis in India, call iCall: 9152987821</footer>
   </main>
 
   <script src="{{ url_for('static', filename='app.js') }}"></script>
